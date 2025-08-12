@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .header {
+            background-color: lightcyan;
+            padding: 15px 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .card-stat {
+            border-radius: 12px;
+            box-shadow: 0 6px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            margin-bottom: 20px;
+            border: none;
+        }
+        
+        .card-stat:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-stat .card-body {
+            padding: 20px;
+        }
+        
+        .stat-icon {
+            font-size: 2.5rem;
+            opacity: 0.7;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        
+        .stat-title {
+            font-size: 1rem;
+            color: #6c757d;
+        }
+        
+        .stat-more {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        
+        .stat-more:hover {
+            text-decoration: underline;
+        }
+        
+        .table-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .book-cover {
+            width: 60px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+        
+        .badge-available {
+            background-color: var(--success-color);
+        }
+        
+        .badge-unavailable {
+            background-color: var(--danger-color);
+        }
+        
+        .btn-action {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            margin-right: 5px;
+        }
+        
+        /* Modal styles */
+        .modal-content {
+            border-radius: 10px;
+        }
+        
+        .member-search-result {
+            cursor: pointer;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .member-search-result:hover {
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Main Content -->
+        <div class="header d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+            <div>
+                <span class="me-3"><i class="fas fa-calendar-alt"></i> <span id="current-date"></span></span>
+            </div>
+            <div>
+                <a href="http://127.0.0.1:8000/admin/" class="btn btn-sm btn-danger">
+                    <i class="fas fa-user-shield"></i> Admin Login
+                </a>
+            </div>
+        </div>
+
+        <!-- Books Table -->
+        <div class="table-container">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4><i class="fas fa-book"></i> Available Books</h4>
+                <div>
+                    <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="Search " style="display: inline-block; width: auto;">
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Cover</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Genre</th>
+                            <th>Available</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in books %}
+                    <tr>
+                        <td>
+                            {% if book.cover %}
+                            <img src="{{ book.cover.url }}" alt="{{ book.title }}" style="max-height: 50px;">
+                            {% else %}
+                            <span class="text-muted">No cover</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ book.title }}</td>
+                        <td>{{ book.author }}</td>
+                        <td>{{ book.get_genre_display }}</td>
+                        <td>
+                            {% if book.available_books %}
+                            <span class="badge bg-success">{{ book.available_books }}</span>
+                            {% else %}
+                            <span class="badge bg-danger">0</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {%if book.available_books > 0 %}
+                           <a href="{% url 'issueBookWithId' book.id %}" class="btn btn-primary">Issue</a>
+                                <i class="fas fa-share-square"></i> Issue
+                            {% else %}
+                            <button class = "btn btn-secondary" disabled>Issue</button>
+                            {% endif %}
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center">No books available</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <nav aria-label="Books pagination">
+                <ul class="pagination justify-content-center">
+                    {% if books.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?book_page={{ books.previous_page_number }}" tabindex="-1">Previous</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" tabindex="-1">Previous</a>
+                        </li>
+                    {% endif %}
+                    
+                    {% for num in books.paginator.page_range %}
+                        <li class="page-item {% if books.number == num %}active{% endif %}">
+                            <a class="page-link" href="?book_page={{ num }}">{{ num }}</a>
+                        </li>
+                    {% endfor %}
+                    
+                    {% if books.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?book_page={{ books.next_page_number }}">Next</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#">Next</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+    
+    <!-- Overdue Books Table -->
+<!-- Overdue Books Table -->
+    <div class="table-container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4><i class="fas fa-exclamation-triangle text-danger"></i> Overdue Books</h4>
+            <form method="POST" >
+                {% csrf_token %}
+                    <button onclick="remindAllCombined()" class="btn btn-sm btn-danger">
+                        <i class="fas fa-envelope"></i> Send Reminders to All
+                    </button>
+
+                    <script>
+                    function remindAllCombined() {
+                        const emails = [
+                            {% for member in overdue_books %}
+                            '{{ member.member_email }}',
+                            {% endfor %}
+                        ].filter(email => email);
+                        
+                        const subject = "Overdue Books Reminder";
+                        const body = "The following books are overdue:\n\n" +
+                            {% for member in overdue_books %}
+                            "• {{ member.member_name }}: {{ member.issued_book.title }} (Due: {{ member.dueDate }}, {{ member.days_overdue }} days overdue)\n" +
+                            {% endfor %}
+                            "\nPlease return them at your earliest convenience.\n\nLibrary Management";
+                        
+                        window.location.href = `mailto:${emails.join(';')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                    }
+                    </script>
+            </form>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Book Title</th>
+                        <th>Member</th>
+                        <th>Issued Date</th>
+                        <th>Due Date</th>
+                        <th>Days Overdue</th>
+                        <th>Fine</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for member in overdue_books %}
+                    <tr>
+                        <td>{{ member.issued_book.title }}</td>
+                        <td>{{ member.member_name }} (ID: {{ member.member_rollNo }})</td>
+                        <td>{{ member.issued_date }}</td>
+                        <td>{{ member.dueDate }}</td>
+                        <td><span class="badge bg-danger">{{ member.days_overdue }}</span></td>
+                        <td>${{ member.calculate_fine }}</td>
+                        <td>
+                            <form method="POST" action="{% url 'return_book' member.id %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-success btn-action">
+                                    <i class="fas fa-check"></i> Returned
+                                </button>
+                            </form>
+                                <a href="mailto:{{ member.member_email }}?subject=Overdue Book: {{ member.issued_book.title|urlencode }}&body=Dear {{ member.member_name|urlencode }}%0D%0A%0D%0ABook: {{ member.issued_book.title|urlencode }}%0D%0ADue Date: {{ member.dueDate|urlencode }}%0D%0ADays Overdue: {{ member.days_overdue }}%0D%0A%0D%0APlease return at your earliest convenience.%0D%0A%0D%0ALibrary Management" 
+                                            class="btn btn-sm btn-primary btn-action">
+                                                <i class="fas fa-envelope"></i> Remind
+                                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center">No overdue books</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    // Display current date
+    document.addEventListener('DOMContentLoaded', function() {
+    const now = new Date();
+    const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+    document.getElementById('current-date').textContent = now.toLocaleDateString('en-US', options);
+    
+    // Set default due date to 7 days from today
+        const dueDateInput = document.getElementById('dueDate');
+        if (dueDateInput) {  // Only run if the element exists
+            const today = new Date();
+            const dueDate = new Date();
+            dueDate.setDate(today.getDate() + 7);
+            dueDateInput.valueAsDate = dueDate;
+        }
+    
+        // Simple filter for demonstration
+        document.querySelector('#searchInput').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('table.table tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    });
+</script>
+</body>
+</html>

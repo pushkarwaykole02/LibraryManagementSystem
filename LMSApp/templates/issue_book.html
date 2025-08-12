@@ -1,0 +1,134 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Issue Book</title>
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .issue-wrapper {
+            max-width: 750px;
+            margin: 40px auto;
+        }
+
+        .issue-card {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .issue-header {
+            background: linear-gradient(135deg, #007bff, #00c6ff);
+            padding: 25px 30px;
+            color: #fff;
+            border-bottom: 1px solid #eee;
+        }
+
+        .issue-header h2 {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .issue-body {
+            padding: 30px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 15px;
+        }
+
+        .form-control:focus {
+            border-color: #00bcd4;
+            box-shadow: 0 0 0 0.2rem rgba(0, 188, 212, 0.25);
+        }
+
+        .btn-submit {
+            background-color: #28a745;
+            color: #fff;
+            font-weight: 600;
+            padding: 10px 25px;
+            border-radius: 10px;
+        }
+
+        .btn-submit:hover {
+            background-color: #218838;
+        }
+
+        .btn-cancel {
+            border-radius: 10px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="issue-wrapper">
+        <div class="issue-card">
+            <div class="issue-header">
+                <h2><i class="fas fa-share-square"></i> Issue Book</h2>
+            </div>
+            <div class="issue-body">
+                <form method="POST" action="{% url 'issueBook' %}">
+                    {% csrf_token %}
+
+                    <!-- Book Info -->
+                    <div class="mb-3">
+                        <label class="form-label">Book</label>
+                        <input type="text" class="form-control" value="{{ data.title }}" readonly>
+                        <input type="hidden" name="book_id" value="{{ data.id }}">
+                    </div>
+
+                    <!-- Member Roll Number -->
+                    <div class="mb-3">
+                        <label class="form-label">Member Roll No</label>
+                        <input type="text" class="form-control" name="member_rollNo" placeholder="e.g. 12345" required>
+                    </div>
+
+                    <!-- Member Name -->
+                    <div class="mb-3">
+                        <label class="form-label">Member Name</label>
+                        <input type="text" class="form-control" name="member_name" placeholder="e.g. John Doe" required>
+                    </div>
+
+                    <!-- Member Email -->
+                    <div class="mb-3">
+                        <label class="form-label">Member Email</label>
+                        <input type="email" class="form-control" name="member_email" placeholder="e.g. john@example.com" required>
+                    </div>
+
+                    <!-- Due Date -->
+                    <div class="mb-3">
+                        <label class="form-label">Due Date</label>
+                        <input type="date" class="form-control" name="dueDate" value="{{ default_due_date|date:'Y-m-d' }}" required>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'homePage' %}" class="btn btn-outline-secondary btn-cancel">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-submit">
+                            <i class="fas fa-check"></i> Issue Book
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
